@@ -1,14 +1,28 @@
-import { GoogleGenAI } from "@google/genai";
+const { GoogleGenAI } =require("@google/genai");
 
-const ai = new GoogleGenAI({apiKey:process.env.APIKEY});
-
-let callai=async ()=>{
-    const interaction = await ai.interactions.create({
-  model: "gemini-4-hydrogen",
-  input: "Explain how AI works in a few words",
-});
-console.log(interaction.output_text);
-
+let callai=async (query)=>{
+    try {
+        const ai = new GoogleGenAI({apiKey:process.env.GEMINIAPIKEY});
+        const stream = await ai.interactions.create({
+          model: "gemini-3.5-flash-lite",
+          input:query,
+          stream:true
+        });
+        let text=""
+      for await (const event of stream) {
+    if (event.event_type === "step.delta") {
+        if (event.delta.type === "text") {
+            process.stdout.write(event.delta.text);
+            text+=event.delta.text
+        }
+    }
 }
-
-callai();
+  return  text
+}
+    
+        //   
+ catch (error) {
+       console.log(error.message) 
+    }
+}
+module.exports=callai
